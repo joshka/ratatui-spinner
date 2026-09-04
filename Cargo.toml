@@ -1,0 +1,39 @@
+[package]
+name = "ratatui-spinner"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88.0"
+publish = false
+description = "Time-aware spinner widgets for Ratatui"
+readme = "README.md"
+documentation = "https://docs.rs/ratatui-spinner"
+license = "MIT OR Apache-2.0"
+keywords = ["ratatui", "spinner", "tui", "widget"]
+categories = ["command-line-interface"]
+
+[features]
+default = []
+
+[dependencies]
+ratatui-core = { version = "0.1.2", default-features = false }
+
+[dev-dependencies]
+clap = { version = "4.5", features = ["derive"] }
+crossterm = "0.29.0"
+ratatui = "0.30.0"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.rustdoc]
+broken_intra_doc_links = "deny"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+module_name_repetitions = "allow"
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
