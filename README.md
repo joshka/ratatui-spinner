@@ -63,6 +63,45 @@ An async application uses the same boundary: race its input receive operation ag
 timer for the minimum deadline, measure the actual duration when either completes, call `advance`,
 then update application state and draw. The crate does not depend on or select an async runtime.
 
+## Playback and composition
+
+`interval` is the cadence for one frame. It can be overridden with `with_interval` when building a
+spinner or changed during playback with `set_interval`. Applications can inspect `phase`,
+`frame_elapsed`, `frame_index`, and `cycle_duration`, seek to a time, or move a signed number of
+frames with `step_frames`.
+
+Ratatui's `Stylize` trait also has a consuming method named `reset` for clearing styles. When that
+trait is imported, use `reset_phase` for the playback operation; `reset` remains available when
+there is no name collision.
+
+Forward and reverse playback use the same bounded phase representation. Direction controls future
+time advancement and positive frame steps; `phase` and `seek` always follow the frame slice's
+ordering, so `spinner.seek(spinner.phase())` is a round trip.
+
+```rust
+use core::time::Duration;
+
+use ratatui_core::layout::Alignment;
+use ratatui_spinner::{PlaybackDirection, Spinner, presets};
+
+let mut spinner = Spinner::new(presets::cli_spinners::DOTS)
+    .with_interval(Duration::from_millis(60))
+    .with_phase(Duration::from_millis(120))
+    .direction(PlaybackDirection::Reverse)
+    .alignment(Alignment::Center)
+    .label("Loading");
+
+spinner.step_frames(1);
+let line = spinner.to_line();
+let text = spinner.to_text();
+# let _ = (line, text);
+```
+
+`Spinner` implements Ratatui's `Styled` trait and can also be converted from `&Spinner` into a
+`Line` or one-line `Text`. These snapshots include stable frame padding, the optional label,
+styles, and alignment, which makes a spinner easy to compose into another widget. Rendering the
+spinner itself uses the same layout but clips to the first row of its area.
+
 ## Presets and catalog review
 
 The initial review keeps source catalogs separate:
@@ -81,6 +120,9 @@ Select a deterministic starting point with `--source` and `--preset`:
 ```sh
 cargo run --example catalog -- --source throbber --preset ASCII
 ```
+
+Each source namespace also provides a case-sensitive `find` function for selecting a preset by its
+original name.
 
 The generated [preset audit](docs/PRESET_AUDIT.md) records width, whitespace, Unicode, cadence,
 size, and duplicate-sequence concerns without excluding entries before review. Regenerate it with:

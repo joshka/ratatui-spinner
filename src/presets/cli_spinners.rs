@@ -811,3 +811,9 @@ pub const ALL: &[Preset] = &[
     TIME_TRAVEL,
     AESTHETIC,
 ];
+
+/// Finds a preset by its original, case-sensitive name.
+#[must_use]
+pub fn find(name: &str) -> Option<Preset> {
+    ALL.iter().copied().find(|preset| preset.name() == name)
+}

@@ -1,7 +1,9 @@
 use core::time::Duration;
 use std::collections::HashSet;
 
-use ratatui_core::{buffer::Buffer, layout::Rect, widgets::Widget};
+use ratatui_core::buffer::Buffer;
+use ratatui_core::layout::Rect;
+use ratatui_core::widgets::Widget;
 use ratatui_spinner::{Preset, Spinner, presets};
 
 #[test]
@@ -10,6 +12,15 @@ fn source_catalogs_keep_the_expected_entries() {
     assert_eq!(presets::throbber_widgets::ALL.len(), 23);
     assert_unique_names(presets::cli_spinners::ALL);
     assert_unique_names(presets::throbber_widgets::ALL);
+    assert_eq!(
+        presets::cli_spinners::find("Dots"),
+        Some(presets::cli_spinners::DOTS)
+    );
+    assert_eq!(
+        presets::throbber_widgets::find("ASCII"),
+        Some(presets::throbber_widgets::ASCII)
+    );
+    assert_eq!(presets::cli_spinners::find("missing"), None);
 }
 
 #[test]

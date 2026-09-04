@@ -5,7 +5,10 @@
 //!
 //! ```
 //! use core::time::Duration;
-//! use ratatui_core::{buffer::Buffer, layout::Rect, widgets::Widget};
+//!
+//! use ratatui_core::buffer::Buffer;
+//! use ratatui_core::layout::Rect;
+//! use ratatui_core::widgets::Widget;
 //! use ratatui_spinner::{Spinner, presets};
 //!
 //! let mut spinner = Spinner::new(presets::cli_spinners::DOTS);
@@ -14,6 +17,11 @@
 //! let mut buffer = Buffer::empty(Rect::new(0, 0, 4, 1));
 //! (&spinner).render(buffer.area, &mut buffer);
 //! ```
+//!
+//! Playback is controlled separately from rendering. [`Spinner::phase`] and [`Spinner::seek`]
+//! expose a bounded time position, while [`Spinner::step_frames`] and
+//! [`Spinner::set_direction`] provide direct controls. [`Spinner::to_line`] and
+//! [`Spinner::to_text`] produce styled snapshots for composition inside other widgets.
 //!
 //! This implements `Widget for &Spinner`, following Ratatui's [immutable shared-reference
 //! pattern]. Rendering only observes the current phase; [`Spinner::advance`],
@@ -42,4 +50,4 @@ pub mod presets;
 mod spinner;
 
 pub use preset::Preset;
-pub use spinner::Spinner;
+pub use spinner::{PlaybackDirection, Spinner};

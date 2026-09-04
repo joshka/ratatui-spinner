@@ -1,14 +1,14 @@
-use std::{io, time::Instant};
+use std::io;
+use std::time::Instant;
 
-use clap::{CommandFactory, Parser, ValueEnum, error::ErrorKind};
+use clap::error::ErrorKind;
+use clap::{CommandFactory, Parser, ValueEnum};
 use crossterm::event::{self, Event, KeyCode, KeyEventKind};
-use ratatui::{
-    DefaultTerminal, Frame,
-    layout::{Constraint, Layout},
-    style::{Color, Modifier, Style, Stylize},
-    text::Line,
-    widgets::{Block, Borders, Paragraph},
-};
+use ratatui::layout::{Constraint, Layout};
+use ratatui::style::{Color, Modifier, Style};
+use ratatui::text::Line;
+use ratatui::widgets::{Block, Borders, Paragraph};
+use ratatui::{DefaultTerminal, Frame};
 use ratatui_spinner::{Preset, Spinner, presets};
 
 fn main() -> io::Result<()> {
@@ -180,7 +180,7 @@ impl App {
     fn rebuild_spinner(&mut self) {
         let preset = self.source.presets()[self.preset_index];
         self.spinner = Spinner::new(preset)
-            .interval(Self::scaled_interval(preset, self.speed_index))
+            .with_interval(Self::scaled_interval(preset, self.speed_index))
             .label("Loading spinner catalog")
             .style(Style::new().fg(Color::Gray))
             .spinner_style(Style::new().fg(Color::Cyan).add_modifier(Modifier::BOLD));
@@ -205,8 +205,11 @@ impl App {
         let preset = self.source.presets()[self.preset_index];
 
         frame.render_widget(
-            Paragraph::new(Line::from("ratatui-spinner catalog").bold().cyan())
-                .block(Block::new().borders(Borders::ALL)),
+            Paragraph::new(Line::styled(
+                "ratatui-spinner catalog",
+                Style::new().fg(Color::Cyan).add_modifier(Modifier::BOLD),
+            ))
+            .block(Block::new().borders(Borders::ALL)),
             heading,
         );
         let details = format!(
@@ -216,7 +219,7 @@ impl App {
             self.preset_index + 1,
             self.source.presets().len(),
             self.spinner.frame_count(),
-            self.spinner.frame_interval().as_millis(),
+            self.spinner.interval().as_millis(),
             self.spinner.min_frame_width(),
             self.spinner.max_frame_width(),
             ["2×", "1×", "½×"][self.speed_index],
